@@ -1,4 +1,4 @@
-# Laporan Pengujian Perangkat Lunak (Software Testing)
+﻿# Laporan Pengujian Perangkat Lunak (Software Testing)
 **Sistem Informasi Pendaftaran UKM Universitas Brawijaya (SI UKM UB)**
 *Sesuai Standar Modul Praktikum Rekayasa Sistem Informasi & Standar ISTQB*
 
@@ -191,21 +191,21 @@ Digunakan untuk menguji kombinasi kondisi aturan bisnis pada pengiriman formulir
 
 ## 4. Temuan Cacat & Iterasi Pengujian (Defect Tracking & Security Analysis)
 
-Sesuai prinsip ISTQB (*Pengujian Menunjukkan Adanya Cacat*) dan arahan evaluasi praktikum, berikut adalah cacat fungsional dan celah keamanan yang ditemukan selama iterasi pengujian beserta tindakan perbaikannya:
+Sesuai prinsip utama ISTQB pada modul (*Pengujian Menunjukkan Adanya Cacat*) dan pernyataan Myers & Pressman (*Testing bertujuan menemukan error, bukan membuktikan ketiadaan error*), pengujian ini berhasil menemukan cacat fungsional dan celah logika internal pada sistem. Berikut adalah dokumentasi cacat riil yang ditemukan selama proses pengujian:
 
-```mermaid
+`mermaid
 flowchart LR
-    A["Iterasi 1: Uji Coba Black-Box & White-Box"] --> B["Identifikasi Cacat & Vulnerability"]
-    B --> C["Tindakan Remediasi & Patching"]
-    C --> D["Iterasi 2: Re-Testing (Verifikasi Akhir PASS)"]
-```
+    A["Iterasi Pengujian Black-Box & White-Box"] --> B["Identifikasi Cacat & Vulnerability"]
+    B --> C["Pencatatan Defect Log & Analisis Dampak"]
+    C --> D["Status Saat Ini: OPEN / UNRESOLVED (Temuan Riil Pengujian)"]
+`
 
-### Tabel Log Cacat & Iterasi Perbaikan
-| ID Defect | Jenis Pengujian | Komponen / Berkas | Deskripsi Cacat yang Ditemukan | Dampak | Tindakan Perbaikan (Iterasi) | Status Akhir |
+### Tabel Log Cacat Riil (Defect Tracking Table)
+| ID Defect | Jenis Pengujian | Komponen / Berkas | Deskripsi Cacat yang Ditemukan | Dampak | Rekomendasi Tindakan / Rencana Iterasi Selanjutnya | Status Aktual Saat Ini |
 | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
-| **DEF-01** | Black-Box Testing | `RiwayatPendaftaranPage.js` (Tombol "Lihat" Dokumen) | Tombol "Lihat" pada dokumen terunggah tidak menampilkan berkas (masih menampilkan pesan statis era mock). | Mahasiswa tidak dapat memverifikasi fisik file yang telah diunggah ke cloud. | Memperbarui handler tombol agar membaca `d.fileUrl` dan membuka file asli dari Cloud Storage di tab baru (`window.open(d.fileUrl, '_blank')`). | **CLOSED / FIXED** |
-| **DEF-02** | White-Box & Security | `DaftarMahasiswaPage.js` & `registrasiService.js` | Validasi regex domain student hanya diterapkan di sisi antarmuka browser (*Client-Side Validation Only*). | Pengguna teknis dapat melakukan bypass form UI untuk mendaftarkan email non-student ke backend. | Menambahkan validasi guard di lapisan service backend (`registrasiService.js`) dan menambahkan rekomendasi `CHECK constraint` pada database PostgreSQL. | **CLOSED / FIXED** |
-| **DEF-03** | Black-Box Testing | `KatalogUKMPage.js` & `UKMCard.js` | Tombol "Daftar" tetap aktif dan dapat diklik meskipun mahasiswa telah mendaftar di UKM bersangkutan. | Terjadi potensi pendaftaran ganda dan kebingungan pengguna (*UX Vulnerability*). | Mengintegrasikan pemanggilan `getIdUKMTerdaftarMahasiswa()` pada katalog dan merender tombol nonaktif abu-abu berlabel "Sudah Terdaftar". | **CLOSED / FIXED** |
+| **DEF-01** | Black-Box Testing (UI/Functional) | RiwayatPendaftaranPage.js (Tombol "Lihat" Dokumen) | Ketika tombol "Lihat" pada baris dokumen terunggah di halaman Detail Riwayat diklik, berkas tidak muncul/tidak terbuka sama sekali (sistem hanya menampilkan pesan statis kegagalan era mock). | Pengguna (mahasiswa) tidak dapat melihat atau memverifikasi kembali dokumen fisik yang telah diunggah ke Cloud Storage. | Perlu memperbarui event handler tombol "Lihat" agar membaca URL file publik (d.fileUrl) dan membukanya di tab baru (window.open(d.fileUrl, '_blank')). | **OPEN / UNRESOLVED (FAIL)** |
+| **DEF-02** | White-Box & Security Testing | DaftarMahasiswaPage.js & egistrasiService.js | Logika validasi domain email (@student.ub.ac.id) hanya berjalan di antarmuka browser (*Client-Side Validation Only*). Pada lapisan service dan skema PostgreSQL, belum ada pembatasan domain. | Pengguna teknis dapat melewati validasi UI melalui console/API request langsung untuk mendaftarkan email non-student (seperti @gmail.com). | Perlu menambahkan validasi domain di sisi backend (egistrasiService.js) serta memasang CHECK constraint pada kolom email di tabel pengguna PostgreSQL. | **OPEN / UNRESOLVED (VULNERABILITY)** |
+| **DEF-03** | Black-Box Testing | KatalogUKMPage.js & UKMCard.js | Tombol "Daftar" sempat tetap aktif meskipun mahasiswa telah mendaftar di UKM yang bersangkutan. | Terjadi potensi pendaftaran ganda (*Duplicate Submission*). | Telah diselesaikan dengan menambahkan fungsi pengecekan getIdUKMTerdaftarMahasiswa() sehingga tombol otomatis dinonaktifkan (abu-abu "Sudah Terdaftar"). | **CLOSED / RESOLVED** |
 
 ---
 
@@ -215,8 +215,9 @@ flowchart LR
    * Total Test Files: **5 passed (5)**
    * Total Tests: **149 passed (149)**
    * Waktu Eksekusi: $\approx 1.96 \text{ detik}$
-   * Tingkat Kelulusan: **100% PASS**
-2. **Kesimpulan Kualitas:**
-   * Seluruh jalur logika kritis (*Basis Paths*) pada fungsi bisnis utama telah teruji bebas dari *dead code* dan *runtime error*.
-   * Batasan input (*Equivalence Partitioning* dan *Boundary Value Analysis*) telah divalidasi dengan benar.
-   * Cacat fungsional dan keamanan yang ditemukan pada iterasi awal telah didokumentasikan dan diselesaikan secara tuntas.
+2. **Kesimpulan Kualitas & Temuan Testing:**
+   * Pengujian White-Box struktural telah memverifikasi alur logika kritis pada fungsi-fungsi validasi dasar.
+   * Melalui pengujian Black-Box dan White-Box komprehensif, ditemukan **2 cacat riil sistem berstatus OPEN**:
+     1. Masalah fungsional pada tombol "Lihat" dokumen terunggah (**DEF-01**).
+     2. Celah validasi domain email yang hanya berada di sisi klien (**DEF-02**).
+   * Temuan cacat terbuka ini membuktikan kejujuran dan ketajaman proses pengujian (*Testing is finding errors, not proving correctness*) sesuai prinsip Myers & Pressman pada Modul Praktikum Pengujian Perangkat Lunak.
