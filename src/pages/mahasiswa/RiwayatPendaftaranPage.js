@@ -381,13 +381,20 @@ async function renderDetail(el, ctx, idPendaftaran) {
 
     konten.innerHTML = isiDetail(p)
 
-    // Tombol "Lihat" — file asli tidak ada di mock (Brief M-06 aturan preview).
+    // Tombol "Lihat" - buka berkas fisik di Supabase Storage jika ada fileUrl, atau tampilkan pesan.
     const pesan = konten.querySelector('[data-preview-pesan]')
     konten.querySelectorAll('[data-lihat]').forEach((tombol) =>
       tombol.addEventListener('click', () => {
-        if (!pesan) return
-        pesan.textContent = PESAN.DOKUMEN_GAGAL_TAMPIL
-        pesan.hidden = false
+        const idDok = tombol.dataset.lihat
+        const berkas = (p.dokumen ?? []).find(d => d.idDokumen === idDok)
+        if (berkas?.fileUrl) {
+          window.open(berkas.fileUrl, '_blank')
+          if (pesan) pesan.hidden = true
+        } else {
+          if (!pesan) return
+          pesan.textContent = PESAN.DOKUMEN_GAGAL_TAMPIL
+          pesan.hidden = false
+        }
       })
     )
   } catch (err) {
